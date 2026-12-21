@@ -1,0 +1,27 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environments and build output
+.venv/
+venv/
+env/
+build/
+dist/
+*.spec
+
+# User-specific settings and exported reports
+copperline_settings.json
+copperline-report-*.txt
+copperline-metrics-*.csv
+
+# Scratch work and design previews
+work/
+outputs/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
