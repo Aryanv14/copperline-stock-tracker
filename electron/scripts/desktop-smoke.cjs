@@ -2,11 +2,14 @@ const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const net = require('node:net');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
-const appPath = process.platform === 'win32'
-  ? path.join(root, 'release', 'win-unpacked', 'Copperline.exe')
-  : path.join(root, 'release', `mac-${process.arch}`, 'Copperline.app', 'Contents', 'MacOS', 'Copperline');
+const appCandidates = process.platform === 'win32'
+  ? [path.join(root, 'release', 'win-unpacked', 'Copperline.exe')]
+  : [path.join(root, 'release', `mac-${process.arch}`, 'Copperline.app', 'Contents', 'MacOS', 'Copperline'),
+     path.join(root, 'release', 'mac', 'Copperline.app', 'Contents', 'MacOS', 'Copperline')];
+const appPath = appCandidates.find(candidate => fs.existsSync(candidate));
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -23,6 +26,7 @@ async function waitForPage(port, child) {
   const deadline = Date.now() + 45000;
   let lastError;
   while (Date.now() < deadline) {
+    if (child.launchError) throw new Error(`Could not launch packaged app: ${child.launchError.message}`);
     if (child.exitCode !== null) throw new Error(`Packaged app exited early (${child.exitCode})`);
     try {
       const response = await fetch(`http://127.0.0.1:${port}/json/list`);
@@ -36,6 +40,7 @@ async function waitForPage(port, child) {
 }
 
 async function main() {
+  if (!appPath) throw new Error(`Packaged application was not found. Checked: ${appCandidates.join(', ')}`);
   const port = await freePort();
   const userData = path.join(root, 'release', `.smoke-profile-${process.pid}`);
   const env = { ...process.env };
@@ -43,6 +48,7 @@ async function main() {
   const child = spawn(appPath, [`--remote-debugging-port=${port}`, `--user-data-dir=${userData}`, '--no-first-run'], {
     env, stdio: 'ignore', windowsHide: true
   });
+  child.on('error', error => { child.launchError = error; });
   let socket;
   try {
     const wsUrl = await waitForPage(port, child);
