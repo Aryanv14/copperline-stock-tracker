@@ -48,6 +48,10 @@ jobs:
         working-directory: electron
       - run: npm run smoke:packaged
         working-directory: electron
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/windows-installer-smoke.ps1
+        working-directory: electron
       - if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:

@@ -5,7 +5,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
-const appCandidates = process.platform === 'win32'
+const appCandidates = process.env.COPPERLINE_SMOKE_EXE ? [process.env.COPPERLINE_SMOKE_EXE] : process.platform === 'win32'
   ? [path.join(root, 'release', 'win-unpacked', 'Copperline.exe')]
   : [path.join(root, 'release', `mac-${process.arch}`, 'Copperline.app', 'Contents', 'MacOS', 'Copperline'),
      path.join(root, 'release', 'mac', 'Copperline.app', 'Contents', 'MacOS', 'Copperline')];
