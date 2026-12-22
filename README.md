@@ -42,3 +42,12 @@ py -3 -m PyInstaller --onefile --windowed --name Copperline --add-data "assets/t
 ```
 
 The executable will be in the `dist` folder. Python and required packages must still be available while building it.
+
+## Electron desktop build (Windows and macOS)
+
+The Electron version keeps the Python data and analysis service bundled with the desktop UI. Build each platform on its native runner so PyInstaller produces the correct service executable:
+
+- macOS: create a Python 3.12 virtual environment, install `requirements.txt` and `pyinstaller`, run `npm ci` in `electron`, then run `npm run build:python` and `npm run dist:mac`.
+- Windows: create a Python 3.12 virtual environment, install `requirements.txt` and `pyinstaller`, run `npm ci` in `electron`, then run `npm run build:python:win` and `npm run dist:win`.
+
+Installers and ZIP archives are written to `electron/release`. The GitHub Actions workflow in `.github/workflows/desktop-build.yml` builds macOS and Windows artifacts on native runners when dispatched manually, when a `v*` tag is pushed, or when the `codex/copperline-electron` branch is pushed. Each runner launches its packaged app and checks the catalogue, favorites, search, range controls, bundled images, and Scout service IPC before uploading artifacts.

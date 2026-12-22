@@ -1,0 +1,64 @@
+{
+  "name": "copperline-desktop",
+  "version": "1.0.0",
+  "description": "Copperline stock comparison dashboard",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "smoke:packaged": "node scripts/desktop-smoke.cjs",
+    "build:python": "python3 ../scripts/build_python.py",
+    "build:python:win": "py -3 ../scripts/build_python.py"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "allowScripts": {
+    "electron@36.9.5": true
+  },
+  "build": {
+    "appId": "com.copperline.desktop",
+    "productName": "Copperline",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "**/*",
+      "!release/**",
+      "!node_modules/.cache/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "python",
+        "filter": [
+          "*.py",
+          "requirements.txt",
+          "assets/**"
+        ]
+      },
+      {"from": "resources/python-runtime", "to": "python-runtime"}
+    ],
+    "asarUnpack": [
+      "resources/python-runtime/**"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    }
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3"
+  }
+}
