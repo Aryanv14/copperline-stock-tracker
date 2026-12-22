@@ -10,6 +10,9 @@ env/
 build/
 dist/
 *.spec
+electron/node_modules/
+electron/release/
+electron/resources/python-runtime/
 
 # User-specific settings and exported reports
 copperline_settings.json

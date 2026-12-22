@@ -1,0 +1,68 @@
+name: Build Copperline desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/copperline-electron']
+    tags: ['v*']
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: mac-arm64
+          - os: macos-15-intel
+            target: mac-x64
+          - os: windows-latest
+            target: win-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .venv
+      - if: runner.os != 'Windows'
+        run: .venv/bin/python -m pip install -r requirements.txt pyinstaller
+      - if: runner.os == 'Windows'
+        run: .venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller
+      - run: npm ci
+        working-directory: electron
+      - if: runner.os != 'Windows'
+        run: npm run build:python
+        working-directory: electron
+      - if: runner.os == 'Windows'
+        run: npm run build:python:win
+        working-directory: electron
+      - if: runner.os != 'Windows'
+        run: npm run dist:mac
+        working-directory: electron
+      - if: runner.os == 'Windows'
+        run: npm run dist:win
+        working-directory: electron
+      - run: npm run smoke:packaged
+        working-directory: electron
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/windows-installer-smoke.ps1
+        working-directory: electron
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copperline-${{ matrix.target }}
+          path: |
+            electron/release/*.dmg
+            electron/release/*mac.zip
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copperline-${{ matrix.target }}
+          path: |
+            electron/release/*.exe
+            electron/release/*win.zip
