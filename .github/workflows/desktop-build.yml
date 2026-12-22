@@ -11,9 +11,11 @@ jobs:
       matrix:
         include:
           - os: macos-15
-            target: mac
+            target: mac-arm64
+          - os: macos-15-intel
+            target: mac-x64
           - os: windows-latest
-            target: win
+            target: win-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +48,17 @@ jobs:
         working-directory: electron
       - run: npm run smoke:packaged
         working-directory: electron
-      - uses: actions/upload-artifact@v4
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
         with:
           name: copperline-${{ matrix.target }}
-          path: electron/release/*
+          path: |
+            electron/release/*.dmg
+            electron/release/*mac.zip
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copperline-${{ matrix.target }}
+          path: |
+            electron/release/*.exe
+            electron/release/*win.zip
